@@ -2,6 +2,7 @@
 title: 'A .com for about $1 a year? How the Google Workspace route works'
 description: 'A summary of a video tutorial on registering a .com for about $1 a year (75 Turkish lira) through Google Workspace, moving it to Cloudflare, and keeping only the domain.'
 pubDate: 'Nov 17 2026'
+category: "Dev Notes"
 ---
 
 A .com domain usually costs around $10 to $21 a year to renew, depending on the registrar. This video shows a very different number: about **$1 a year**.

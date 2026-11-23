@@ -10,6 +10,9 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+
+const slugify = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const categories = [...new Set(posts.map((post) => post.data.category).filter(Boolean))] as string[];
 ---
 
 <!doctype html>
@@ -62,6 +65,27 @@ const posts = (await getCollection('blog')).sort(
 				margin: 0;
 				color: rgb(var(--gray));
 			}
+			.category-nav {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 1rem;
+				justify-content: center;
+				margin-bottom: 2rem;
+				font-size: 1rem;
+			}
+			.category-nav a {
+				color: rgb(var(--gray));
+				text-decoration: none;
+			}
+			.category-nav a:hover,
+			.category-nav a.active {
+				color: rgb(var(--accent));
+			}
+			.category {
+				margin: 0.25em 0 0 0;
+				color: rgb(var(--accent));
+				font-size: 0.9em;
+			}
 			ul li a:hover h4,
 			ul li a:hover .date {
 				color: rgb(var(--accent));
@@ -90,6 +114,12 @@ const posts = (await getCollection('blog')).sort(
 		<Header />
 		<main>
 			<section>
+				<nav class="category-nav">
+					<a href="/blog/" class="active">All</a>
+					{categories.map((category) => (
+						<a href={`/blog/category/${slugify(category)}/`}>{category}</a>
+					))}
+				</nav>
 				<ul>
 					{posts.map((post) => (
 						<li>
@@ -98,6 +128,7 @@ const posts = (await getCollection('blog')).sort(
 									<Image width={720} height={360} src={post.data.heroImage} alt="" />
 								)}
 								<h4 class="title">{post.data.title}</h4>
+								{post.data.category && <p class="category">{post.data.category}</p>}
 								<p class="date">
 									<FormattedDate date={post.data.pubDate} />
 								</p>

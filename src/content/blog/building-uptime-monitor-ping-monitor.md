@@ -3,6 +3,7 @@ title: "I Hired 4 AI Coworkers. They Built an App in 5 Minutes."
 description: "I gave four AI helpers four different jobs — planning, design, coding, and testing — and they built ping-monitor, a small tool that checks whether websites are up."
 pubDate: 2026-11-18
 tags: ["DevOps", "AI Agents", "Python", "Automation", "Claude Code"]
+category: "Dev Notes"
 ---
 
 As a DevOps engineer, my superpower has always been automation. But what happens when you scale that automation from infrastructure up to the way software gets built itself?

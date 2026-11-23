@@ -2,6 +2,7 @@
 title: 'Hello, world'
 description: 'Hello, world — the first post.'
 pubDate: 'Nov 17 2026'
+category: "Dev Notes"
 ---
 
 # Hello, world
