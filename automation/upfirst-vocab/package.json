@@ -1,0 +1,10 @@
+{
+  "name": "upfirst-vocab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "daily": "node bin/daily.mjs",
+    "build-dict": "node bin/build-dict.mjs"
+  }
+}
