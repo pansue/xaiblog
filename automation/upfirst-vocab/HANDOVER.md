@@ -68,7 +68,8 @@ upfirst-vocab/
 │   └── util.mjs               # curl fetch, logging, HTML escaping, local date
 ├── vendor/
 │   ├── dict.sqlite.gz         # tracked in git (~85 MB); auto-extracted on first run
-│   └── dict.sqlite            # 240 MB runtime artifact (gitignored)
+│   ├── dict.sqlite            # 240 MB runtime artifact (gitignored)
+│   └── ECDICT-LICENSE         # MIT license of the bundled data
 ├── state/                     # history.json, seen.json (committed seed), transcripts/*.txt (last 30)
 ├── output/                    # daily HTML pages + index.html + latest.html (gitignored, generated)
 ├── logs/cron.log              # production log (gitignored)
@@ -250,16 +251,44 @@ State semantics:
 
 ---
 
-## 9. Dictionary
+## 9. Dictionary — which one, and how to get it
 
-The repo tracks `vendor/dict.sqlite.gz` (~85 MB, under GitHub's 100 MB per-file limit). On the first run in a fresh checkout, `daily.mjs` (via `ensureDict`) auto-extracts it to `vendor/dict.sqlite` (~240 MB, gitignored); allow ~350 MB of free disk during extraction and a few seconds of CPU. No manual step is needed.
+**Upstream:** **ECDICT — "Free English to Chinese Dictionary Database"** by skywind3000 (Linwei), https://github.com/skywind3000/ECDICT. MIT licensed. The release used here is **1.0.28**, asset **`ecdict-sqlite-28.zip`** (SQLite format, ~3.4 M entries, includes phonetics). The upstream repo master also carries the full database as `stardict.7z` (~51 MB).
 
-It is built from **ECDICT**'s `stardict.db` with `bin/build-dict.mjs`. It contains:
+**What ships in this repo:** `vendor/dict.sqlite.gz` (80.86 MB) — the exact artifact built on 2026-12-01 from the 1.0.28 SQLite database.
 
-- `entries(word, lemma, phonetic, translation, tag, collins, oxford, bnc, frq)` — single words only, CJK glosses only, multi-word ECDICT entries dropped;
-- `lemmas(form, lemma)` — validated inflection → base mappings (both directions verified against ECDICT `exchange` data to avoid ECDICT's occasional wrong claims).
+- sha256: `a92398ff6163d5450473366fd7bf8ffd7cde65d637b54415ddd70e2b62d1b991`
+- Contents after compaction: 3,009,832 single-word entries, 152,668 lemma mappings, 7,504 GRE-tagged entries
+- First run auto-extracts it to `vendor/dict.sqlite` (~240 MB, gitignored) with a streaming gunzip; allow ~350 MB free disk
 
-To rebuild from scratch you need the raw ECDICT SQLite (~1 GB, https://github.com/skywind3000/ECDICT) and ~1 minute of CPU; then re-gzip the output (`gzip -9 -k vendor/dict.sqlite`) if you want to commit an updated dictionary.
+**Option A — use what ships (recommended):** nothing to download. The first `bin/daily.mjs` run extracts the dictionary automatically (`ensureDict`). This is reproducible and matches every selection ever published.
+
+**Option B — obtain or rebuild from upstream** (only needed to refresh the data):
+
+```bash
+# 1. official SQLite release (zip contains stardict.db, ~207 MB download)
+curl -L -o /tmp/ecdict-sqlite-28.zip \
+  https://github.com/skywind3000/ECDICT/releases/download/1.0.28/ecdict-sqlite-28.zip
+unzip -o /tmp/ecdict-sqlite-28.zip -d /tmp/ecdict
+
+# 2. compact it into the runtime DB (~1 minute, needs the repo's build-dict.mjs)
+cd /root/xaiblog/automation/upfirst-vocab
+node bin/build-dict.mjs /tmp/ecdict/stardict.db vendor/dict.sqlite
+
+# 3. re-gzip only if you intend to commit the update
+gzip -9 -k vendor/dict.sqlite          # writes vendor/dict.sqlite.gz
+```
+
+Alternative upstream source: `stardict.7z` in the ECDICT repo master — extract the `.db` inside with 7-Zip and pass its path to `build-dict.mjs` the same way.
+
+**Pinned data vs. upstream drift:** ECDICT is a living dataset. A newer dump can shift BNC/FRQ ranks, Collins stars, Oxford flags, and GRE tags — which changes which words pass the IELTS 7.0+ gates. Treat a dictionary update as a deliberate policy change: re-validate with `bin/preview-words.mjs` on a few transcripts and expect different selections. The committed `.gz` is pinned on purpose.
+
+**Schema the code relies on** (`bin/build-dict.mjs` reads ECDICT's `stardict` table; `lib/dict.mjs` reads the compacted ones):
+
+- `entries(word, lemma, phonetic, translation, tag, collins, oxford, bnc, frq)` — single words, CJK glosses only
+- `lemmas(form, lemma)` — inflection → base mappings, validated in both directions against ECDICT `exchange` data
+
+MIT attribution for the bundled data is in `vendor/ECDICT-LICENSE`.
 
 ---
 
