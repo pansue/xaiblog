@@ -6,81 +6,11 @@ category: "IELTS"
 tags: ["English", "IELTS", "NPR Up First"]
 ---
 
-原文：[Senate Leadership Vote, Jensen Huang On Capitol Hill, Lawmakers Question FAA Head](https://www.npr.org/2026/12/01/nx-s1-6059973/senate-leadership-vote-jensen-huang-on-capitol-hill-lawmakers-question-faa-head) · 2026-12-01 18:44 · 文字稿约 2,496 词
-
-## 词汇 · 4
-
-### 1. invulnerability `/in.vʌlnәrә'biliti/`
-
-*C2*
-
-- **n.** 不会受伤害, 刀枪不入, 无懈可击的
-
-> He's got a little shield of **invulnerability** surrounding him that is cast by Donald Trump.
-
-### 2. juggernaut `/'dʒʌgәnɒ:t/`
-
-*GRE*
-
-- **n.** 世界主宰
-
-> RUWITCH: Jensen Huang founded Nvidia and turned it into a $3 trillion **juggernaut**, selling the chips that train and run most of the AI in the world.
-
-### 3. incompatibility `/'inkәm,pætә'biliti/`
-
-*C1+*
-
-- **n.** 互不相容的东西, 不相容
-- **[计]** 不兼容性
-
-> In a statement last night, the company blamed an **incompatibility** between routers for the meltdown.
-
-### 4. populism `/'pɒpjulizm/`
-
-*C1+*
-
-- **n.** 平民主义, 民粹主义
-
-> He's also said he can embody the **populism** that really resonated with a lot of voters this cycle.
-
-## 短语 · 6
-
-### get caught up
-
-- 被卷入，卷入到
-
-> UP FIRST breaks down the biggest headlines so you can start your day informed or **get caught up** on the latest developments in news that broke overnight.
-
-### shy about
-
-- 不敢做 ... 的； 对 ... 害羞的
-
-> They've said they want a leader who's not **shy about** leveraging the power that Democrats have, even if it means something like a potential government shutdown.
-
-### over the course of
-
-- 在…过程中
-
-> The airlines canceled more than 18,000 flights **over the course of** a weekend because of the ground stop that lasted over four hours.
-
-### in the minority
-
-- 属少数派，占少数的
-
-> But, you know, progressives say they have long wanted to see a more aggressive posture from Schumer, even **in the minority**.
-
-### in contact with
-
-- 与...在接触中
-
-> RUWITCH: Well, Nvidia for the past month or so has been buffeted by news reports of extramarital affairs that Huang had, including with a woman named Alice Huang, who U.S. intelligence agencies suspect was **in contact with** one of China's spy agencies.
-
-### for that matter
-
-- 就此而言, 至于那个, 说到那一点
-
-> And so, **for that matter**, is Transportation Secretary Sean Duffy when he testifies before the Senate tomorrow.
-
----
-
-自动生成：NPR Up First 文字稿 × ECDICT 词库，只保留雅思 7.0 以上（GRE / C1–C2）词汇 · 仅供学习
+<div class="ufv">
+<p class="ufv-src">原文：<a href="https://www.npr.org/2026/12/01/nx-s1-6059973/senate-leadership-vote-jensen-huang-on-capitol-hill-lawmakers-question-faa-head" target="_blank" rel="noopener">Senate Leadership Vote, Jensen Huang On Capitol Hill, Lawmakers Question FAA Head</a> · 2026-12-01 18:44 · 文字稿约 2,496 词</p>
+<h2 class="ufv-h">词汇<span>4</span></h2>
+<div class="ufv-grid"><article class="ufv-card"><div class="ufv-cardhead"><span class="ufv-idx">01</span><h3 class="ufv-word">invulnerability</h3> <span class="ufv-ipa">/in.vʌlnәrә'biliti/</span></div><div class="ufv-badges"><span class="ufv-badge ufv-lvl">C2</span></div><div class="ufv-defs"><p><span class="ufv-pos">n.</span>不会受伤害, 刀枪不入, 无懈可击的</p></div><p class="ufv-ex">He's got a little shield of <strong class="hl">invulnerability</strong> surrounding him that is cast by Donald Trump.</p></article><article class="ufv-card"><div class="ufv-cardhead"><span class="ufv-idx">02</span><h3 class="ufv-word">juggernaut</h3> <span class="ufv-ipa">/'dʒʌgәnɒ:t/</span></div><div class="ufv-badges"><span class="ufv-badge ufv-lvl">GRE</span></div><div class="ufv-defs"><p><span class="ufv-pos">n.</span>世界主宰</p></div><p class="ufv-ex">RUWITCH: Jensen Huang founded Nvidia and turned it into a $3 trillion <strong class="hl">juggernaut</strong>, selling the chips that train and run most of the AI in the world.</p></article><article class="ufv-card"><div class="ufv-cardhead"><span class="ufv-idx">03</span><h3 class="ufv-word">incompatibility</h3> <span class="ufv-ipa">/'inkәm,pætә'biliti/</span></div><div class="ufv-badges"><span class="ufv-badge ufv-lvl">C1+</span></div><div class="ufv-defs"><p><span class="ufv-pos">n.</span>互不相容的东西, 不相容</p><p><span class="ufv-pos">[计]</span>不兼容性</p></div><p class="ufv-ex">In a statement last night, the company blamed an <strong class="hl">incompatibility</strong> between routers for the meltdown.</p></article><article class="ufv-card"><div class="ufv-cardhead"><span class="ufv-idx">04</span><h3 class="ufv-word">populism</h3> <span class="ufv-ipa">/'pɒpjulizm/</span></div><div class="ufv-badges"><span class="ufv-badge ufv-lvl">C1+</span></div><div class="ufv-defs"><p><span class="ufv-pos">n.</span>平民主义, 民粹主义</p></div><p class="ufv-ex">He's also said he can embody the <strong class="hl">populism</strong> that really resonated with a lot of voters this cycle.</p></article></div>
+<h2 class="ufv-h">短语<span>6</span></h2>
+<div class="ufv-list"><article class="ufv-pcard"><h3 class="ufv-phrase">get caught up</h3><div class="ufv-defs"><p>被卷入，卷入到</p></div><p class="ufv-ex">UP FIRST breaks down the biggest headlines so you can start your day informed or <strong class="hl">get caught up</strong> on the latest developments in news that broke overnight.</p></article><article class="ufv-pcard"><h3 class="ufv-phrase">shy about</h3><div class="ufv-defs"><p>不敢做 ... 的； 对 ... 害羞的</p></div><p class="ufv-ex">They've said they want a leader who's not <strong class="hl">shy about</strong> leveraging the power that Democrats have, even if it means something like a potential government shutdown.</p></article><article class="ufv-pcard"><h3 class="ufv-phrase">over the course of</h3><div class="ufv-defs"><p>在…过程中</p></div><p class="ufv-ex">The airlines canceled more than 18,000 flights <strong class="hl">over the course of</strong> a weekend because of the ground stop that lasted over four hours.</p></article><article class="ufv-pcard"><h3 class="ufv-phrase">in the minority</h3><div class="ufv-defs"><p>属少数派，占少数的</p></div><p class="ufv-ex">But, you know, progressives say they have long wanted to see a more aggressive posture from Schumer, even <strong class="hl">in the minority</strong>.</p></article><article class="ufv-pcard"><h3 class="ufv-phrase">in contact with</h3><div class="ufv-defs"><p>与...在接触中</p></div><p class="ufv-ex">RUWITCH: Well, Nvidia for the past month or so has been buffeted by news reports of extramarital affairs that Huang had, including with a woman named Alice Huang, who U.S. intelligence agencies suspect was <strong class="hl">in contact with</strong> one of China's spy agencies.</p></article><article class="ufv-pcard"><h3 class="ufv-phrase">for that matter</h3><div class="ufv-defs"><p>就此而言, 至于那个, 说到那一点</p></div><p class="ufv-ex">And so, <strong class="hl">for that matter</strong>, is Transportation Secretary Sean Duffy when he testifies before the Senate tomorrow.</p></article></div>
+<p class="ufv-foot">由 NPR Up First 文字稿自动提取 · 词库 ECDICT · 只保留雅思 7.0 以上（GRE / C1–C2）词汇 · 仅供学习</p>
+</div>
