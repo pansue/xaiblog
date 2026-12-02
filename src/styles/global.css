@@ -139,3 +139,30 @@ hr {
 	/* added line to stop words getting smushed together (as they go onto separate lines and some screen readers do not understand line feeds as a space */
 	white-space: nowrap;
 }
+
+/* ==== Up First daily vocabulary posts ==== */
+.ufv{--u-accent:#b3362b;--u-line:rgba(96,115,159,.35);--u-muted:#6b7385;font-size:16px;line-height:1.55}
+.ufv p{margin:0}
+.ufv .ufv-src{margin:0 0 4px;font-size:14px;color:var(--u-muted)}
+.ufv .ufv-src a{color:inherit;text-decoration:none;border-bottom:1px solid var(--u-line)}
+.ufv h2.ufv-h{display:flex;align-items:baseline;gap:8px;font-size:21px;margin:30px 0 10px;padding-bottom:6px;border-bottom:2px solid currentColor}
+.ufv h2.ufv-h span{font-size:13px;color:var(--u-accent);font-weight:600}
+.ufv .ufv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ufv .ufv-card,.ufv .ufv-pcard{border:1px solid var(--u-line);border-radius:12px;background:rgba(255,255,255,.55)}
+.ufv .ufv-card{padding:16px 16px 14px}
+.ufv .ufv-pcard{padding:14px 16px}
+.ufv .ufv-cardhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ufv .ufv-idx{font-size:11px;color:var(--u-muted);border:1px solid var(--u-line);border-radius:999px;padding:1px 7px}
+.ufv h3.ufv-word{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:21px;font-weight:700;margin:0;line-height:1.25;word-break:break-word}
+.ufv .ufv-ipa{color:var(--u-muted);font-size:13px;font-family:Georgia,serif}
+.ufv .ufv-badges{margin:6px 0 8px;display:flex;gap:6px;flex-wrap:wrap}
+.ufv .ufv-badge{font-size:10.5px;letter-spacing:.06em;background:#f1eadb;color:#6b6252;border-radius:999px;padding:2px 8px;font-weight:600}
+.ufv .ufv-badge.ufv-lvl{background:#f7e3df;color:var(--u-accent)}
+.ufv .ufv-defs{margin:0 0 10px}
+.ufv .ufv-defs p{margin:2px 0;font-size:14px}
+.ufv .ufv-pos{color:var(--u-accent);font-weight:600;font-style:italic;margin-right:2px}
+.ufv .ufv-ex{margin:0;padding-top:8px;border-top:1px dashed var(--u-line);font-family:Georgia,"Iowan Old Style",serif;font-size:14px;line-height:1.65;color:#3a3e45}
+.ufv .ufv-ex .hl{color:var(--u-accent);font-weight:700;font-style:normal}
+.ufv .ufv-list{display:flex;flex-direction:column;gap:10px}
+.ufv h3.ufv-phrase{font-family:Georgia,"Iowan Old Style",serif;font-size:17px;font-weight:700;margin:0 0 6px}
+.ufv .ufv-foot{margin:26px 0 0;font-size:12.5px;color:var(--u-muted)}
