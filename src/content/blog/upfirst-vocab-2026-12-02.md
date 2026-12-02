@@ -1,6 +1,6 @@
 ---
 title: "Up First 每日词汇 · 2026-12-02"
-description: "NPR Up First：Senate Leadership Vote, Jensen Huang On Capitol Hill, Lawmakers Question FAA Head —— 5 个雅思 7.0+ 词汇，6 个短语"
+description: "NPR Up First：Senate Leadership Vote, Jensen Huang On Capitol Hill, Lawmakers Question FAA Head —— 4 个雅思 7.0+ 词汇，6 个短语"
 pubDate: "2026-12-02"
 category: "IELTS"
 tags: ["English", "IELTS", "NPR Up First"]
@@ -8,7 +8,7 @@ tags: ["English", "IELTS", "NPR Up First"]
 
 原文：[Senate Leadership Vote, Jensen Huang On Capitol Hill, Lawmakers Question FAA Head](https://www.npr.org/2026/12/01/nx-s1-6059973/senate-leadership-vote-jensen-huang-on-capitol-hill-lawmakers-question-faa-head) · 2026-12-01 18:44 · 文字稿约 2,496 词
 
-## 词汇 · 5
+## 词汇 · 4
 
 ### 1. invulnerability `/in.vʌlnәrә'biliti/`
 
@@ -18,15 +18,7 @@ tags: ["English", "IELTS", "NPR Up First"]
 
 > He's got a little shield of **invulnerability** surrounding him that is cast by Donald Trump.
 
-### 2. invulnerable `/in'vʌlnәrәbl/`
-
-*GRE*
-
-- **a.** 不会受伤害的, 刀枪不入的, 无懈可击的, 无可反驳的
-
-> STEPHEN WITT: Jensen is currently **invulnerable**.
-
-### 3. juggernaut `/'dʒʌgәnɒ:t/`
+### 2. juggernaut `/'dʒʌgәnɒ:t/`
 
 *GRE*
 
@@ -34,7 +26,7 @@ tags: ["English", "IELTS", "NPR Up First"]
 
 > RUWITCH: Jensen Huang founded Nvidia and turned it into a $3 trillion **juggernaut**, selling the chips that train and run most of the AI in the world.
 
-### 4. incompatibility `/'inkәm,pætә'biliti/`
+### 3. incompatibility `/'inkәm,pætә'biliti/`
 
 *C1+*
 
@@ -43,7 +35,7 @@ tags: ["English", "IELTS", "NPR Up First"]
 
 > In a statement last night, the company blamed an **incompatibility** between routers for the meltdown.
 
-### 5. populism `/'pɒpjulizm/`
+### 4. populism `/'pɒpjulizm/`
 
 *C1+*
 
@@ -53,41 +45,41 @@ tags: ["English", "IELTS", "NPR Up First"]
 
 ## 短语 · 6
 
-### about the size of
-
-- 约 ... 一样大
-
-> Lawmakers on both sides of the aisle seem skeptical **about the size of** that ask, so that may be interesting, as well.
-
-### day of the year
-
-- 积日
-
-> Sunday was the single busiest air travel **day of the year** so far.
-
 ### get caught up
 
 - 被卷入，卷入到
 
 > UP FIRST breaks down the biggest headlines so you can start your day informed or **get caught up** on the latest developments in news that broke overnight.
 
-### going back to
+### shy about
 
-- 回去，返回；追溯到
+- 不敢做 ... 的； 对 ... 害羞的
 
-> VAN HOLLEN: We need to earn people's trust, and I don't think you do that by simply **going back to** business as usual, back to the status quo.
+> They've said they want a leader who's not **shy about** leveraging the power that Democrats have, even if it means something like a potential government shutdown.
 
-### on both sides
+### over the course of
 
-- 双方,两边
+- 在…过程中
 
-> Lawmakers **on both sides** of the aisle seem skeptical about the size of that ask, so that may be interesting, as well.
+> The airlines canceled more than 18,000 flights **over the course of** a weekend because of the ground stop that lasted over four hours.
 
-### doubt about
+### in the minority
 
-- 怀疑
+- 属少数派，占少数的
 
-> INSKEEP: Given what you just said, why is there any **doubt about** Schumer at all?
+> But, you know, progressives say they have long wanted to see a more aggressive posture from Schumer, even **in the minority**.
+
+### in contact with
+
+- 与...在接触中
+
+> RUWITCH: Well, Nvidia for the past month or so has been buffeted by news reports of extramarital affairs that Huang had, including with a woman named Alice Huang, who U.S. intelligence agencies suspect was **in contact with** one of China's spy agencies.
+
+### for that matter
+
+- 就此而言, 至于那个, 说到那一点
+
+> And so, **for that matter**, is Transportation Secretary Sean Duffy when he testifies before the Senate tomorrow.
 
 ---
 
