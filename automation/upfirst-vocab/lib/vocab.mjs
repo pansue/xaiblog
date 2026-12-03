@@ -269,7 +269,7 @@ export function highlightMarkdown(text, patterns) {
   return text.replace(re, (m) => `**${m}**`);
 }
 
-export function extractWords({ text, tokens, sentences, dict, seen, limit }) {
+export function extractWords({ text, tokens, sentences, dict, seen, limit, today }) {
   const lowerStats = new Map();
   for (const t of tokens) {
     if (t.lower.length < 4 || t.lower.length > 20) continue;
@@ -316,20 +316,33 @@ export function extractWords({ text, tokens, sentences, dict, seen, limit }) {
 
   candidates.sort((a, b) => b.score - a.score || a.entry.word.localeCompare(b.entry.word));
 
+  // Word families already used today (from seen.json): a second run the same
+  // day must not pick a sibling of a word selected earlier that day
+  // (e.g. "invulnerable" after "invulnerability"). Only today's entries
+  // count — a family member on a later day is a genuinely different word.
+  const seenTodayFams = new Set(
+    Object.entries(seen.words ?? {})
+      .filter(([, d]) => d === today)
+      .map(([w]) => stemKey(w))
+  );
+  const clashesWithPicked = (fam) => picked.some((p) => sameFamily(stemKey(p.entry.word), fam));
+
   const picked = [];
   const reused = [];
   for (const c of candidates) {
     if (picked.length >= limit) break;
     const fam = stemKey(c.entry.word);
-    if (picked.some((p) => sameFamily(stemKey(p.entry.word), fam))) continue;
+    if (clashesWithPicked(fam)) continue;
     if (seen.words?.[c.entry.word]) {
       reused.push(c);
       continue;
     }
+    if ([...seenTodayFams].some((f) => sameFamily(f, fam))) continue;
     picked.push(c);
   }
   for (const c of reused) {
     if (picked.length >= limit) break;
+    if (clashesWithPicked(stemKey(c.entry.word))) continue;
     picked.push({ ...c, isReview: true });
   }
   return picked;

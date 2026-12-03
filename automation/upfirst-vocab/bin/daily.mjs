@@ -129,6 +129,17 @@ async function main() {
   }
   if (!picked) throw new Error('no episode with a usable transcript found in recent feed');
 
+  // The newest feed item may be unusable (transcript not up yet) and the run
+  // falls back to an older episode. If that episode is the one already
+  // published for today, there is nothing new to generate.
+  if (!force && fs.existsSync(outFile)) {
+    const entry = history.find((h) => h.date === today);
+    if (entry && entry.episodeGuid === picked.item.guid) {
+      log(`today's page already generated from this episode (${outFile}); use --force to regenerate`);
+      return;
+    }
+  }
+
   log(`episode: ${picked.item.title}`);
   log(`transcript: ${picked.transcriptUrl} (${picked.wordCount} words)`);
 
@@ -145,7 +156,7 @@ async function main() {
     }
   }
 
-  const words = extractWords({ text: picked.text, tokens, sentences, dict, seen, limit: CFG.wordsPerDay });
+  const words = extractWords({ text: picked.text, tokens, sentences, dict, seen, limit: CFG.wordsPerDay, today });
   const phrases = extractPhrases({ text: picked.text, tokens, sentences, dict, seen, limit: CFG.phrasesPerDay });
   log(`selected ${words.length} words, ${phrases.length} phrases`);
 

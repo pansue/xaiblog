@@ -117,7 +117,7 @@ Scoring (higher = picked first):
 Dedupe & limit:
 
 - Max **20 words/day** (`UFV_WORDS`).
-- One representative per **word family**: `stemKey` strips `ity|ness|ment(s)|ance(s)|ence(s)|able(s)|ible(s)|ically|ical|ally|al|ic|ive|ly|s` up to 3× (min length 5); `sameFamily` also merges prefix-related pairs. So *invulnerable / invulnerability* cannot both appear the same day.
+- One representative per **word family**: `stemKey` strips `ity|ness|ment(s)|ance(s)|ence(s)|able(s)|ible(s)|ically|ical|ally|al|ic|ive|ly|s` up to 3× (min length 5); `sameFamily` also merges prefix-related pairs. So *invulnerable / invulnerability* cannot both appear the same day. Since 2026-12-03 the check also covers families already in `seen` dated today, so a second run the same day cannot add a sibling of an earlier pick.
 - Words already in `seen.json` are skipped and only reused (marked **复习**) if fewer than 20 new words exist.
 
 Level label shown in the UI: `gre` tag → **GRE**; eff 0 or ≥ 18,000 → **C2**; otherwise **C1+**.
@@ -353,6 +353,7 @@ Fallback if GitHub is unreachable from the new host: the owner's Mac holds a byt
 - The daily job therefore pushes the post **via the GitHub connector** (`push_files`): after `daily.mjs` commits the post locally, the job checks whether today's post is on `origin/main` and, if not, pushes the post file content through the connector. The local commit is then reconciled by the next run's `git pull --rebase --autostash` (identical content → dropped as empty). A fine-grained PAT over HTTPS would also work if the owner prefers plain `git push`.
 - `UFV_BLOG_DIR` must be set explicitly here: the repo lives at `/home/hatch/workspace/xaiblog`, not `/root/xaiblog`.
 - First replica run (2026-12-02, `--force`): green — same episode, same 4 words / 6 phrases as the committed Dec 2 post, byte-identical output, `blog: post already committed, nothing to push`.
+- 2026-12-03: fixed same-day family repeats (see §4, §12). Validated with `preview-words` (unchanged base ranking) and a seen-state replay of the Dec 2 evening run (now yields the same 4 words, no `invulnerable`).
 
 ---
 
@@ -377,6 +378,7 @@ Fallback if GitHub is unreachable from the new host: the owner's Mac holds a byt
 | `blog publish failed: …` (non-fatal) | Git auth/network. Test `ssh -T git@github.com` with the configured key; check `core.sshCommand`; re-run `--force`. |
 | Blog post not visible after push | Wait 1–2 min for Cloudflare Pages; check the deploy status in the Cloudflare dashboard; check `git -C /root/xaiblog log origin/main -1`. |
 | Duplicate words on consecutive days | `seen.json` lost or not carried over in migration. Restore from the snapshot. |
+| Same word family twice in one day's post (e.g. `invulnerable` + `invulnerability`) | A second run the same day could pick a sibling of an earlier pick (family check was per-run only). Fixed 2026-12-03 in `lib/vocab.mjs` (family check against today's `seen` entries) and `bin/daily.mjs` (skip when the picked episode is today's published one). |
 | `node:sqlite` import error | Node < 22.5. Install Node 24. |
 | Page exists but cron "did nothing" | Episode-aware skip: today's page already built from the newest episode. Use `--force` to rebuild deliberately. |
 | `git pull --rebase` conflict in publish | Logged, then push is attempted anyway and will fail; resolve manually in `/root/xaiblog` (`git status`, rebase), then re-run the daily job. |
