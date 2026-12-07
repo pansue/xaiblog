@@ -1,10 +1,7 @@
 import { execFile } from 'node:child_process';
 
-const UA =
-  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0 Safari/537.36';
-
 function curl(url, { timeoutSec = 40, proxy = null } = {}) {
-  const args = ['-sS', '-L', '--max-time', String(timeoutSec), '-A', UA];
+  const args = ['-sS', '-L', '--max-time', String(timeoutSec)];
   if (proxy) args.push('-x', proxy);
   args.push(url);
   return new Promise((resolve, reject) => {
