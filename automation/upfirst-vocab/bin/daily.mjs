@@ -10,7 +10,7 @@ import { cleanTranscript, findTranscriptUrl, transcriptToText } from '../lib/tra
 import { renderDaily, renderIndex, renderPostHtml } from '../lib/render.mjs';
 import { publishPost } from '../lib/publish.mjs';
 import { extractPhrases, extractWords, splitSentences, tokenize } from '../lib/vocab.mjs';
-import { fetchText, log, todayLocalISO } from '../lib/util.mjs';
+import { episodeDateISO, fetchText, formatEpisodePubDate, log, todayLocalISO } from '../lib/util.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RSS_URL = 'https://feeds.npr.org/510318/podcast.xml';
@@ -99,8 +99,6 @@ async function fetchEpisode(item, { retries }) {
 async function main() {
   for (const d of [OUT_DIR, STATE_DIR, TR_DIR]) fs.mkdirSync(d, { recursive: true });
 
-  const today = dateArg || todayLocalISO();
-  const outFile = path.join(OUT_DIR, `${today}.html`);
   const history = loadJson(HISTORY_PATH, []);
 
   log('fetching RSS...');
@@ -108,15 +106,11 @@ async function main() {
   const items = parseRss(xml).sort((a, b) => Date.parse(b.pubDate) - Date.parse(a.pubDate));
   if (!items.length) throw new Error('RSS feed returned no items');
 
-  if (!force && fs.existsSync(outFile)) {
-    const entry = history.find((h) => h.date === today);
-    if (entry && entry.episodeGuid === items[0].guid) {
-      log(`today's page already generated from the latest episode (${outFile}); use --force to regenerate`);
-      return;
-    }
-    if (entry) log("a newer episode is available; regenerating today's page");
-  }
-
+  // Pick the newest episode with a usable transcript. At the 21:30 Shanghai
+  // run that is usually the previous US day's episode, because the newest
+  // episode's transcript is not up yet. The post is dated by the episode
+  // (America/New_York, as on npr.org), never by the run date, so the date
+  // stays aligned with the official site however late the transcript lands.
   let picked = null;
   for (const [idx, item] of items.slice(0, CFG.lookback).entries()) {
     try {
@@ -129,18 +123,38 @@ async function main() {
   }
   if (!picked) throw new Error('no episode with a usable transcript found in recent feed');
 
-  // The newest feed item may be unusable (transcript not up yet) and the run
-  // falls back to an older episode. If that episode is the one already
-  // published for today, there is nothing new to generate.
-  if (!force && fs.existsSync(outFile)) {
-    const entry = history.find((h) => h.date === today);
-    if (entry && entry.episodeGuid === picked.item.guid) {
-      log(`today's page already generated from this episode (${outFile}); use --force to regenerate`);
-      return;
-    }
+  // --date= remains a manual label override for testing only; normal runs
+  // always use the episode's NPR date.
+  const episodeDate = dateArg || episodeDateISO(picked.item.pubDate);
+  const outFile = path.join(OUT_DIR, `${episodeDate}.html`);
+  const blogDir = process.env.UFV_BLOG_DIR ?? '/root/xaiblog';
+  const postPath = path.join(blogDir, 'src', 'content', 'blog', `upfirst-vocab-${episodeDate}.md`);
+
+  const already = history.find((h) => h.episodeGuid === picked.item.guid);
+  if (already && (!force || already.date !== episodeDate)) {
+    log(
+      `episode already published for ${already.date} ("${already.episodeTitle}"); nothing new to generate` +
+        (force ? ' (--force only regenerates the same episode under its published date)' : '; use --force to regenerate')
+    );
+    return;
   }
 
-  log(`episode: ${picked.item.title}`);
+  // Protect existing posts/URLs: posts published before 2026-12-07 were
+  // labelled with the run date, one day after their episode. If this
+  // episode's date is already taken by a different episode, skip this
+  // episode instead of overwriting that post. This is what happens to the
+  // 2026-12-06 episode, whose date is held by the 2026-12-05 episode post.
+  const occupied = history.find((h) => h.date === episodeDate && h.episodeGuid !== picked.item.guid);
+  if (occupied || (!already && (fs.existsSync(postPath) || fs.existsSync(outFile)))) {
+    log(
+      `episode date ${episodeDate} already used by a different episode` +
+        (occupied ? ` ("${occupied.episodeTitle}")` : '') +
+        `; keeping the existing post and skipping "${picked.item.title}"`
+    );
+    return;
+  }
+
+  log(`episode: ${picked.item.title} (NPR date ${episodeDate})`);
   log(`transcript: ${picked.transcriptUrl} (${picked.wordCount} words)`);
 
   const dictPath = path.join(ROOT, 'vendor', 'dict.sqlite');
@@ -152,25 +166,23 @@ async function main() {
   if (force) {
     for (const map of [seen.words, seen.phrases]) {
       if (!map) continue;
-      for (const [k, d] of Object.entries(map)) if (d === today) delete map[k];
+      for (const [k, d] of Object.entries(map)) if (d === episodeDate) delete map[k];
     }
   }
 
-  const words = extractWords({ text: picked.text, tokens, sentences, dict, seen, limit: CFG.wordsPerDay, today });
+  const words = extractWords({ text: picked.text, tokens, sentences, dict, seen, limit: CFG.wordsPerDay, today: episodeDate });
   const phrases = extractPhrases({ text: picked.text, tokens, sentences, dict, seen, limit: CFG.phrasesPerDay });
   log(`selected ${words.length} words, ${phrases.length} phrases`);
 
-  const pub = new Date(picked.item.pubDate);
-  const pad = (n) => String(n).padStart(2, '0');
   const episode = {
     title: picked.item.title.replace(/\s*:\s*NPR\s*$/i, ''),
     url: picked.item.link,
-    pubDate: `${pub.getFullYear()}-${pad(pub.getMonth() + 1)}-${pad(pub.getDate())} ${pad(pub.getHours())}:${pad(pub.getMinutes())}`,
+    pubDate: formatEpisodePubDate(picked.item.pubDate),
   };
   const generatedAt = new Date().toLocaleString('zh-CN', { hour12: false });
 
   const html = renderDaily({
-    date: today,
+    date: episodeDate,
     episode,
     words,
     phrases,
@@ -180,12 +192,12 @@ async function main() {
   fs.writeFileSync(outFile, html);
   fs.copyFileSync(outFile, path.join(OUT_DIR, 'latest.html'));
 
-  fs.writeFileSync(path.join(TR_DIR, `${today}.txt`), picked.text);
+  fs.writeFileSync(path.join(TR_DIR, `${episodeDate}.txt`), picked.text);
   pruneTranscripts();
 
   const entry = {
-    date: today,
-    file: `${today}.html`,
+    date: episodeDate,
+    file: `${episodeDate}.html`,
     episodeTitle: episode.title,
     episodeUrl: episode.url,
     episodeGuid: picked.item.guid,
@@ -193,23 +205,22 @@ async function main() {
     phrases: phrases.length,
     generatedAt,
   };
-  const idx = history.findIndex((h) => h.date === today);
+  const idx = history.findIndex((h) => h.episodeGuid === picked.item.guid);
   if (idx >= 0) history[idx] = entry;
   else history.push(entry);
   writeJson(HISTORY_PATH, history);
   fs.writeFileSync(path.join(OUT_DIR, 'index.html'), renderIndex(history));
 
-  for (const w of words) if (!w.isReview) seen.words[w.entry.word] = today;
-  for (const p of phrases) if (!p.isReview) seen.phrases[p.phrase] = today;
+  for (const w of words) if (!w.isReview) seen.words[w.entry.word] = episodeDate;
+  for (const p of phrases) if (!p.isReview) seen.phrases[p.phrase] = episodeDate;
   pruneSeen(seen);
   writeJson(SEEN_PATH, seen);
 
-  const blogDir = process.env.UFV_BLOG_DIR ?? '/root/xaiblog';
   if (blogDir && fs.existsSync(path.join(blogDir, '.git'))) {
     try {
-      const post = renderPostHtml({ date: today, episode, words, phrases, wordCount: picked.wordCount });
-      const relPath = path.join('src', 'content', 'blog', `upfirst-vocab-${today}.md`);
-      publishPost({ blogDir, relPath, content: post, date: today });
+      const post = renderPostHtml({ date: episodeDate, episode, words, phrases, wordCount: picked.wordCount });
+      const relPath = path.join('src', 'content', 'blog', `upfirst-vocab-${episodeDate}.md`);
+      publishPost({ blogDir, relPath, content: post, date: episodeDate });
     } catch (e) {
       log(`blog publish failed: ${e.message}`);
     }

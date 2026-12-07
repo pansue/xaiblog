@@ -64,3 +64,37 @@ export function todayLocalISO(d = new Date()) {
   const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
+
+// NPR dates Up First episodes by their US (America/New_York) publication
+// date, as shown on https://www.npr.org/podcasts/510318/up-first/ .
+// Posts must use that episode date, not the run date: at the 21:30 Shanghai
+// run the newest episode's transcript is usually not up yet, so the run
+// falls back to the previous day's episode (see HANDOVER.md).
+const EPISODE_TZ = 'America/New_York';
+
+function partsInTz(d, timeZone) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(d);
+  return Object.fromEntries(parts.map((p) => [p.type, p.value]));
+}
+
+export function episodeDateISO(pubDate) {
+  const d = new Date(pubDate);
+  if (Number.isNaN(d.getTime())) throw new Error(`unparseable episode pubDate: ${pubDate}`);
+  const p = partsInTz(d, EPISODE_TZ);
+  return `${p.year}-${p.month}-${p.day}`;
+}
+
+export function formatEpisodePubDate(pubDate) {
+  const d = new Date(pubDate);
+  if (Number.isNaN(d.getTime())) throw new Error(`unparseable episode pubDate: ${pubDate}`);
+  const p = partsInTz(d, EPISODE_TZ);
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute} ET`;
+}

@@ -14,7 +14,7 @@ Every day at **21:30 Asia/Shanghai** it:
 2. Picks the newest episode that has a usable transcript (checks up to 8 recent episodes).
 3. Fetches the episode page, finds the `/transcripts/...` link, extracts and cleans the transcript text.
 4. Selects **words above IELTS 7.0** (GRE / C1–C2 territory) and **phrases** (collocations / phrasal verbs / idioms) using a local ECDICT dictionary.
-5. Renders two outputs:
+5. Renders two outputs, dated by the **episode's NPR date** (America/New_York), not the run date:
    - a local archive page `output/YYYY-MM-DD.html` (+ `output/index.html` history table);
    - a blog post `src/content/blog/upfirst-vocab-YYYY-MM-DD.md` in the **pansue/xaiblog** repo, category **IELTS**, whose body is **styled HTML cards** (not plain markdown).
 6. Commits and pushes the post to GitHub `main`; Cloudflare Pages auto-builds and deploys the blog.
@@ -159,8 +159,8 @@ Environment variables (all optional; defaults in `bin/daily.mjs`):
 
 CLI flags:
 
-- `--force` — rebuild today's page even if it already exists; also clears today's `seen` entries so words may repeat.
-- `--date=YYYY-MM-DD` — overrides the output date **but still uses the newest episode in the feed**. Do NOT use for backfilling old dates; it would relabel the latest episode with an old date.
+- `--force` — rebuild the picked episode's page even if it is already published under its episode date; also clears that date's `seen` entries so words may repeat. It never relabels an episode under a different date and never overwrites a post held by a different episode.
+- `--date=YYYY-MM-DD` — manual label override for testing only; normal runs date the post by the episode's NPR date (America/New_York). Do NOT use for backfilling old dates; it would relabel the latest episode with an old date.
 
 ---
 
@@ -180,7 +180,7 @@ Important details:
   30 13 * * * cd /root/xaiblog/automation/upfirst-vocab && UFV_BLOG_DIR=/root/xaiblog /usr/bin/node bin/daily.mjs >> logs/cron.log 2>&1
   ```
   Prefer this on the US VM; do not rely on the VM's local timezone being anything specific. `UFV_BLOG_DIR` may be omitted when the repo is cloned at the default `/root/xaiblog`.
-- The job is safe to run multiple times per day. Skip logic: if `output/<today>.html` exists **and** `history.json[today].episodeGuid` equals the newest RSS item's guid → exit. If a newer episode has appeared since the last run, it regenerates today's page/post. (Optional: add a second run at 23:30 Shanghai to catch late episodes — the episode-aware skip makes this self-healing.)
+- The job is safe to run multiple times per day. **Date rule (fixed 2026-12-07):** the post/output/history date is the episode's NPR date in America/New_York, matching https://www.npr.org/podcasts/510318/up-first/ — never the run date. At 21:30 Shanghai the newest episode is in the RSS feed but its transcript is usually not up yet, so the run falls back to the previous US day's episode; before this fix that episode was mislabelled with the run date, one day late (blog Dec 6 = NPR Dec 5, etc.). Skip logic: if the picked episode's guid is already in `history.json` → exit ("episode already published"); if its episode date is already held by a different episode's post → exit without overwriting ("episode date … already used by a different episode"). The latter deliberately skips the 2026-12-06 episode, because the legacy 2026-12-06 post (the Dec 5 episode) keeps its URL per the owner's decision; alignment resumes with the Dec 7 episode, published by the Dec 8 evening run. (Optional: add a second run at 23:30 Shanghai to catch late transcripts sooner — the episode-aware skip makes this self-healing.)
 - Log: `logs/cron.log`, one short block per run, ending with `done -> …/output/YYYY-MM-DD.html`.
 
 Mac pull job (optional, only for the owner's offline copy): launchd agent `com.dpan.upfirst-vocab-pull`, 21:50 local, runs `/opt/homebrew/bin/node bin/sync-from-remote.mjs`. Install with `bin/install-pull-schedule.sh`. To point it at the new VM, change `UFV_REMOTE` (or edit the script) and reinstall. The old generation agent `com.dpan.upfirst-vocab` is disabled and should stay disabled (generation happens only on the server).
