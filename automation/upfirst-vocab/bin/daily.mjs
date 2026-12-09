@@ -106,28 +106,73 @@ async function main() {
   const items = parseRss(xml).sort((a, b) => Date.parse(b.pubDate) - Date.parse(a.pubDate));
   if (!items.length) throw new Error('RSS feed returned no items');
 
-  // Pick the newest episode with a usable transcript. At the 21:30 Shanghai
-  // run that is usually the previous US day's episode, because the newest
-  // episode's transcript is not up yet. The post is dated by the episode
-  // (America/New_York, as on npr.org), never by the run date, so the date
-  // stays aligned with the official site however late the transcript lands.
+  // Pick the newest unpublished episode with a usable transcript. At the
+  // 21:30 Shanghai run that is usually the previous US day's episode,
+  // because the newest episode's transcript is not up yet. The post is
+  // dated by the episode (America/New_York, as on npr.org), never by the
+  // run date, so the date stays aligned with the official site however
+  // late the transcript lands.
+  //
+  // Already-published and date-occupied episodes are skipped BEFORE
+  // picking, and the scan continues to older episodes. The old logic
+  // picked the newest usable episode first and then bailed out if it was
+  // already published, so if two transcripts landed before the same run
+  // (e.g. Dec 7 and Dec 8 both appearing before the Dec 9 run), the
+  // newer one would publish and the older one would be skipped forever,
+  // leaving a permanent gap. Continuing the scan lets the next run catch
+  // the older episode up. Candidates are bounded to within 3 days of the
+  // newest episode so this catch-up never backfills old gaps (Yu's
+  // 2026-12-07 call: keep existing URLs, fix future posts only).
+  const blogDir = process.env.UFV_BLOG_DIR ?? '/root/xaiblog';
+  const candidates = items.slice(0, CFG.lookback);
+  const newestDate = episodeDateISO(candidates[0].pubDate);
+  const floorDate = new Date(`${newestDate}T00:00:00Z`);
+  floorDate.setUTCDate(floorDate.getUTCDate() - 3);
+  const floorISO = floorDate.toISOString().slice(0, 10);
+
   let picked = null;
-  for (const [idx, item] of items.slice(0, CFG.lookback).entries()) {
+  let attempted = 0;
+  for (const item of candidates) {
+    // --date= remains a manual label override for testing only; normal
+    // runs always use the episode's NPR date.
+    const candDate = dateArg || episodeDateISO(item.pubDate);
+    if (!dateArg && candDate < floorISO) {
+      log(`skipping episode "${item.title.slice(0, 60)}": NPR date ${candDate} is outside the catch-up window (before ${floorISO}); not backfilling`);
+      break;
+    }
+    const alreadyCand = history.find((h) => h.episodeGuid === item.guid);
+    if (alreadyCand && !force) {
+      log(`episode already published for ${alreadyCand.date} ("${alreadyCand.episodeTitle}"); checking older episodes for anything unpublished`);
+      continue;
+    }
+    const occupiedCand = history.find((h) => h.date === candDate && h.episodeGuid !== item.guid);
+    const candPostPath = path.join(blogDir, 'src', 'content', 'blog', `upfirst-vocab-${candDate}.md`);
+    const candOutFile = path.join(OUT_DIR, `${candDate}.html`);
+    if (occupiedCand || (!alreadyCand && (fs.existsSync(candPostPath) || fs.existsSync(candOutFile)))) {
+      log(
+        `episode date ${candDate} already used by a different episode` +
+          (occupiedCand ? ` ("${occupiedCand.episodeTitle}")` : '') +
+          `; keeping the existing post and skipping "${item.title}"; checking older episodes`
+      );
+      continue;
+    }
     try {
-      const res = await fetchEpisode(item, { retries: idx === 0 ? CFG.retries : 0 });
+      const res = await fetchEpisode(item, { retries: attempted === 0 ? CFG.retries : 0 });
+      attempted++;
       picked = { item, ...res };
       break;
     } catch (e) {
+      attempted++;
       log(`skipping episode "${item.title.slice(0, 60)}": ${e.message}`);
     }
   }
-  if (!picked) throw new Error('no episode with a usable transcript found in recent feed');
+  if (!picked) {
+    log('nothing new to generate: no unpublished episode with a usable transcript in the catch-up window');
+    return;
+  }
 
-  // --date= remains a manual label override for testing only; normal runs
-  // always use the episode's NPR date.
   const episodeDate = dateArg || episodeDateISO(picked.item.pubDate);
   const outFile = path.join(OUT_DIR, `${episodeDate}.html`);
-  const blogDir = process.env.UFV_BLOG_DIR ?? '/root/xaiblog';
   const postPath = path.join(blogDir, 'src', 'content', 'blog', `upfirst-vocab-${episodeDate}.md`);
 
   const already = history.find((h) => h.episodeGuid === picked.item.guid);

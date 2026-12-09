@@ -8,7 +8,7 @@ Version of record: 2026-12-02. Author: Qoder session with user `pansue`.
 
 ## 1. What the automation does
 
-Every day at **21:30 Asia/Shanghai** it:
+Twice a day on a US Eastern clock (**02:30 and 08:30 America/New_York**, see §6) it:
 
 1. Downloads the NPR *Up First* RSS feed: `https://feeds.npr.org/510318/podcast.xml`.
 2. Picks the newest episode that has a usable transcript (checks up to 8 recent episodes).
@@ -166,21 +166,15 @@ CLI flags:
 
 ## 6. Scheduling
 
-Current production entry (root crontab on `devsg1acsint01`, cronie; standalone copy):
+Current production schedule (Muse scheduled tasks on this VM, set 2026-12-08 at the owner's request): **two runs a day in America/New_York time**, because NPR publishes on a US Eastern clock and transcripts land many hours after the episode.
 
-```
-CRON_TZ=Asia/Shanghai
-30 21 * * * cd /root/upfirst-vocab && /opt/node24/bin/node bin/daily.mjs >> logs/cron.log 2>&1
-```
+- Early run **02:30 ET** (`upfirst-daily-vocab-early`) = 15:30 Shanghai in winter, ~20 hours after a weekday episode (~06:00 ET), when its transcript is usually up.
+- Fallback run **08:30 ET** (`upfirst-daily-vocab`) = 21:30 Shanghai in winter, ~26 hours after. Whichever publishes first wins; the other skips as already published. In US daylight time both shift one hour earlier in Shanghai automatically — that is the point of anchoring to ET instead of UTC/Shanghai.
 
-Important details:
+Why not earlier in the US day: historical evidence (RSS pubDates + run logs, Dec 2026) shows transcripts are **not** up 2–6 hours after an episode (every 21:30 Shanghai / 08:30 ET run found the newest episode's transcript link missing), still not up 13.7 hours after the Dec 7 episode (checked 19:51 ET), and up by 18.3 hours (Dec 6 Sunday episode), 19.7 hours (Dec 1 episode), 22.6 hours (Dec 5 Saturday episode), and 26.6 hours (Dec 2 episode). A single early run would risk missing an episode permanently when its transcript is late, hence the 08:30 ET fallback.
 
-- `CRON_TZ` is a **cronie** feature. Debian/Ubuntu `cron` ignores it. Asia/Shanghai is UTC+8 **year-round (no DST)**, so the portable equivalent on a UTC VM is:
-  ```
-  30 13 * * * cd /root/xaiblog/automation/upfirst-vocab && UFV_BLOG_DIR=/root/xaiblog /usr/bin/node bin/daily.mjs >> logs/cron.log 2>&1
-  ```
-  Prefer this on the US VM; do not rely on the VM's local timezone being anything specific. `UFV_BLOG_DIR` may be omitted when the repo is cloned at the default `/root/xaiblog`.
-- The job is safe to run multiple times per day. **Date rule (fixed 2026-12-07):** the post/output/history date is the episode's NPR date in America/New_York, matching https://www.npr.org/podcasts/510318/up-first/ — never the run date. At 21:30 Shanghai the newest episode is in the RSS feed but its transcript is usually not up yet, so the run falls back to the previous US day's episode; before this fix that episode was mislabelled with the run date, one day late (blog Dec 6 = NPR Dec 5, etc.). Skip logic: if the picked episode's guid is already in `history.json` → exit ("episode already published"); if its episode date is already held by a different episode's post → exit without overwriting ("episode date … already used by a different episode"). The latter deliberately skips the 2026-12-06 episode, because the legacy 2026-12-06 post (the Dec 5 episode) keeps its URL per the owner's decision; alignment resumes with the Dec 7 episode, published by the Dec 8 evening run. (Optional: add a second run at 23:30 Shanghai to catch late transcripts sooner — the episode-aware skip makes this self-healing.)
+Historical entry (root crontab on `devsg1acsint01`, cronie; standalone copy, superseded): `CRON_TZ=Asia/Shanghai` + `30 21 * * *`.
+- The job is safe to run multiple times per day. **Date rule (fixed 2026-12-07):** the post/output/history date is the episode's NPR date in America/New_York, matching https://www.npr.org/podcasts/510318/up-first/ — never the run date. At 21:30 Shanghai the newest episode is in the RSS feed but its transcript is usually not up yet, so the run falls back to the previous US day's episode; before this fix that episode was mislabelled with the run date, one day late (blog Dec 6 = NPR Dec 5, etc.). Skip logic: already-published episodes (guid in `history.json`) and date-occupied episodes (episode date held by a different episode's post) are skipped before picking, and the scan continues to older episodes within a 3-day catch-up window, so a late transcript can still be caught up by a later run without backfilling old gaps. The date-occupied guard deliberately skips the 2026-12-06 episode, because the legacy 2026-12-06 post (the Dec 5 episode) keeps its URL per the owner's decision. Note: the 2026-12-07 episode's transcript had still not appeared by 2026-12-09 (~39 hours after airing), while the Dec 8 episode's transcript was up; some episodes may never get a transcript, leaving a gap that is NPR's, not the job's.
 - Log: `logs/cron.log`, one short block per run, ending with `done -> …/output/YYYY-MM-DD.html`.
 
 Mac pull job (optional, only for the owner's offline copy): launchd agent `com.dpan.upfirst-vocab-pull`, 21:50 local, runs `/opt/homebrew/bin/node bin/sync-from-remote.mjs`. Install with `bin/install-pull-schedule.sh`. To point it at the new VM, change `UFV_REMOTE` (or edit the script) and reinstall. The old generation agent `com.dpan.upfirst-vocab` is disabled and should stay disabled (generation happens only on the server).
@@ -348,9 +342,9 @@ Fallback if GitHub is unreachable from the new host: the owner's Mac holds a byt
 
 ### Muse VM notes (2026-12-02, verified on the replica)
 
-- No system `crontab` on this VM. The daily run is a Muse scheduled task at 13:30 UTC (= 21:30 Asia/Shanghai), running `UFV_BLOG_DIR=/home/hatch/workspace/xaiblog /usr/bin/node bin/daily.mjs >> logs/cron.log 2>&1` from `~/workspace/xaiblog/automation/upfirst-vocab/`.
+- No system `crontab` on this VM. The daily runs are Muse scheduled tasks at 02:30 and 08:30 America/New_York (15:30 and 21:30 Asia/Shanghai in winter; see §6), running `UFV_BLOG_DIR=/home/hatch/workspace/xaiblog /usr/bin/node bin/daily.mjs >> logs/cron.log 2>&1` from `~/workspace/xaiblog/automation/upfirst-vocab/`.
 - **Git push over SSH does not work from this VM.** Outbound SSH is blocked at the network level (the egress proxy resets connections to `github.com:22` and `ssh.github.com:443`), and the `hatch-git` wrapper strips `core.sshCommand` from `.git/config`, so a deploy key cannot be wired in that way either. Do not spend time retrying SSH.
-- The daily job therefore pushes the post **via the GitHub connector** (`push_files`): after `daily.mjs` commits the post locally, the job checks whether today's post is on `origin/main` and, if not, pushes the post file content through the connector. The local commit is then reconciled by the next run's `git pull --rebase --autostash` (identical content → dropped as empty). A fine-grained PAT over HTTPS would also work if the owner prefers plain `git push`.
+- The daily job therefore pushes the post **via a fine-grained GitHub token** (owner's decision 2026-12-09, after the GitHub connector path proved to need fresh approval on every publish): a PAT scoped to only `pansue/xaiblog` with Contents read/write, stored as the `custom.github-xaiblog` connection, never in a file or chat. After `daily.mjs` commits the post locally, the job runs `python3 ~/workspace/custom-connectors/custom.github-xaiblog/bin/push_files.py push --message "Add Up First vocabulary for <date>" --source-dir /home/hatch/workspace/xaiblog src/content/blog/upfirst-vocab-<date>.md`, which creates one commit on `main` through the GitHub Git Data API and verifies the ref. No approval card. The local commit is reconciled by a later `git pull --rebase --autostash` (identical content → dropped as empty) or by resetting local `main` to `origin/main` while preserving the state files. If the token expires, the helper fails with 401/403 and the job must report it; renewal is a new token entered through a secure form.
 - `UFV_BLOG_DIR` must be set explicitly here: the repo lives at `/home/hatch/workspace/xaiblog`, not `/root/xaiblog`.
 - First replica run (2026-12-02, `--force`): green — same episode, same 4 words / 6 phrases as the committed Dec 2 post, byte-identical output, `blog: post already committed, nothing to push`.
 - 2026-12-03: fixed same-day family repeats (see §4, §12). Validated with `preview-words` (unchanged base ranking) and a seen-state replay of the Dec 2 evening run (now yields the same 4 words, no `invulnerable`).
@@ -382,7 +376,7 @@ Fallback if GitHub is unreachable from the new host: the owner's Mac holds a byt
 | `node:sqlite` import error | Node < 22.5. Install Node 24. |
 | Page exists but cron "did nothing" | Episode-aware skip: today's page already built from the newest episode. Use `--force` to rebuild deliberately. |
 | `git pull --rebase` conflict in publish | Logged, then push is attempted anyway and will fail; resolve manually in `/root/xaiblog` (`git status`, rebase), then re-run the daily job. |
-| `git push` fails: `ssh: Connection reset by 198.19.0.1 port 3128` | SSH egress is blocked on the Muse VM (see §10 notes). Push via the GitHub connector instead; do not retry SSH. |
+| `git push` fails: `ssh: Connection reset by 198.19.0.1 port 3128` | SSH egress is blocked on the Muse VM (see §10 notes). Push via the token helper above; do not retry SSH, and do not fall back to the GitHub connector (it needs fresh approval every publish). |
 | Old site unreachable (`blog.xaipan.net`) | Corporate network TLS filtering at the owner's office; pages.dev alias works. Not a server issue. |
 
 ---
