@@ -31,6 +31,30 @@ const SUFFIX_RULES = [
 
 const PURE_INFLECTION_RE = /的(?:过去式|过去分词|复数|现在分词|第三人称单数|比较级|最高级)/;
 
+// ECDICT phonetics mix several source conventions, and some characters are
+// encoding corruption that renders as garbage on the blog (turbocharge
+// showed /'t\\:bәjtʃɑ:dʒ/). Map them back to IPA: \\: is a mangled ɜ:,
+// ^ is ɡ, є is e, and әj / aj are әʊ / aʊ (schwa+yod and a+yod never
+// occur in English). If anything non-IPA remains, drop the phonetic
+// rather than display junk.
+const PHONETIC_FIXES = [
+  [/\\\\\s*:\s*/g, 'ɜ:'],
+  [/\^/g, 'ɡ'],
+  [/є/g, 'e'],
+  [/ε/g, 'ɛ'],
+  [/ˊ/g, "'"],
+  [/әj/g, 'әʊ'],
+  [/aj/g, 'aʊ'],
+];
+const PHONETIC_OK_RE = /^[a-zA-Zəәɪæɔʃʌɑŋʒʊɒːɡθɜɛðɚɝɵˈˌ' :.,;()/-]+$/;
+
+export function normalizePhonetic(ph) {
+  if (!ph) return ph;
+  let out = ph;
+  for (const [re, rep] of PHONETIC_FIXES) out = out.replace(re, rep);
+  return PHONETIC_OK_RE.test(out) ? out : null;
+}
+
 function entryCommonish(e) {
   if (!e) return false;
   if ((e.collins || 0) >= 3) return true;
@@ -48,7 +72,9 @@ export class Dict {
   }
 
   get(word) {
-    return this.stmtWord.get(String(word).toLowerCase()) ?? null;
+    const e = this.stmtWord.get(String(word).toLowerCase()) ?? null;
+    if (e) e.phonetic = normalizePhonetic(e.phonetic);
+    return e;
   }
 
   // Returns { base, disp }:
